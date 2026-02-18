@@ -170,9 +170,13 @@ class ProtectCall extends DataFlow::CallNode {
   }
 }
 
-/** An expression that might contain a clear-text password. */
+/** An expression that might contain a clear-text password, token, or secret. */
 class CleartextPasswordExpr extends SensitiveNode {
-  CleartextPasswordExpr() { this.getClassification() = SensitiveDataClassification::password() }
+  CleartextPasswordExpr() { 
+    this.getClassification() = SensitiveDataClassification::password() or 
+    this.getClassification () = SensitiveDataClassification::token() or 
+    this.getClassification() = SensitiveDataClassification::secret()
+  }
 
   override string describe() { none() }
 

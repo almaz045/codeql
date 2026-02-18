@@ -23,7 +23,7 @@ module;
  * classifications.
  */
 class SensitiveDataClassification extends string {
-  SensitiveDataClassification() { this in ["secret", "id", "password", "certificate", "private"] }
+  SensitiveDataClassification() { this in ["secret", "id", "password", "certificate", "private", "token"] }
 }
 
 /**
@@ -44,6 +44,9 @@ module SensitiveDataClassification {
 
   /** Gets the classification for private data. */
   SensitiveDataClassification private() { result = "private" }
+
+  /** Gets the classification for tokens */
+  SensitiveDataClassification token() { result = "token"}
 }
 
 /**
@@ -84,6 +87,11 @@ module HeuristicNames {
    * a certificate.
    */
   string maybeCertificate() { result = "(?is).*(cert)(?!.*(format|name|ification)).*" }
+
+  /** Gets a regular expression that identifies strings that may indicate the presence of
+   * a token.
+   */
+  string maybeToken() { result = "(?is).*(token|tkn)(?!.*(id|name|format)).*"}
 
   /**
    * Gets a regular expression that identifies strings that may indicate the presence of
@@ -137,6 +145,8 @@ module HeuristicNames {
     or
     result = maybePrivate() and
     classification = SensitiveDataClassification::private()
+    or
+    result = maybeToken() and classification = SensitiveDataClassification::token()
   }
 
   /**

@@ -38,6 +38,11 @@ module HeuristicNames {
     result = "(?is).*(auth(entication|ori[sz]ation)?|api|secret)key.*"
   }
 
+ /** Gets a regular expression that identifies strings that may indicate the presence of
+   * a token.
+   */
+  string maybeToken() { result = "(?is).*(token|tkn)(?!.*(id|name|format)).*"}
+
   /**
    * Gets a regular expression that identifies strings that may indicate the presence
    * of sensitive data, with `classification` describing the kind of sensitive data involved.
@@ -48,6 +53,8 @@ module HeuristicNames {
     result = maybeAccountInfo() and classification = SensitiveExpr::id()
     or
     result = maybePassword() and classification = SensitiveExpr::password()
+    or
+    result = maybeToken() and classification = SensitiveExpr::token()
   }
 
   /**
@@ -85,7 +92,7 @@ module SensitiveExpr {
    * Instead, use the predicates below to work with classifications.
    */
   class Classification extends string {
-    Classification() { this = ["secret", "id", "password", "certificate"] }
+    Classification() { this = ["secret", "id", "password", "certificate", "token"] }
   }
 
   /** Gets the classification for secret or trusted data. */
@@ -99,6 +106,9 @@ module SensitiveExpr {
 
   /** Gets the classification for certificates. */
   Classification certificate() { result = "certificate" }
+
+  /** Gets the classifiaction for tokens. */
+  Classification token() { result = "token"}
 }
 
 /** A function call that might produce sensitive data. */

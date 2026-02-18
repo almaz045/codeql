@@ -23,12 +23,13 @@ where
   normalHashFunctionFlowPath(source, sink) and
   algorithmName = sink.getNode().(NormalHashFunction::Sink).getAlgorithmName() and
   classification = source.getNode().(NormalHashFunction::Source).getClassification() and
+  classification != "id" and // Exclude id classification
   ending = "."
   or
   computationallyExpensiveHashFunctionFlowPath(source, sink) and
   algorithmName = sink.getNode().(ComputationallyExpensiveHashFunction::Sink).getAlgorithmName() and
-  classification =
-    source.getNode().(ComputationallyExpensiveHashFunction::Source).getClassification() and
+  classification = source.getNode().(ComputationallyExpensiveHashFunction::Source).getClassification() and
+  classification != "id" and // Exclude id classification
   (
     sink.getNode().(ComputationallyExpensiveHashFunction::Sink).isComputationallyExpensive() and
     ending = "."

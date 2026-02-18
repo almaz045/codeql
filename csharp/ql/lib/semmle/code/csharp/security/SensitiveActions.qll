@@ -32,14 +32,15 @@ abstract class AdditionalNonSensitiveStrings extends string {
 private string suspicious() {
   result = "%password%" or
   result = "%passwd%" or
-  result = "%account%id%" or
-  result = "%accnt%id%" or
+  //result = "%account%id%" or
+  //result = "%accnt%id%" or
   result = "%account%key%" or
   result = "%accnt%key%" or
   result = "%license%key%" or
   result = "%licence%key%" or
   result = "%voucher%code%" or
   result = "%trusted%" or
+  result = "%token%" or
   result instanceof AdditionalSensitiveStrings
 }
 

@@ -19,7 +19,7 @@ private string suspicious() {
   result =
     [
       "%password%", "%passwd%", "pwd", "%account%", "%accnt%", "%trusted%", "%refresh%token%",
-      "%secret%token"
+      "%secret%token", "%access%token%", "%token%", "%secret%key", "%access%key", "%secret"
     ]
 }
 

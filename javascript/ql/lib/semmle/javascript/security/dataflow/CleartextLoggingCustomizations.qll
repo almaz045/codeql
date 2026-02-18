@@ -120,7 +120,8 @@ module CleartextLogging {
     ObjectPasswordPropertySource() {
       exists(DataFlow::PropWrite write |
         write.getPropertyName() = name and
-        name.regexpMatch(maybePassword()) and
+        (name.regexpMatch(maybePassword()) or name.regexpMatch(maybeSecret())
+        or name.regexpMatch(maybeToken())) and
         not name.regexpMatch(notSensitiveRegexp()) and
         this = write.getRhs() and
         // avoid safe values assigned to presumably unsafe names
@@ -140,7 +141,8 @@ module CleartextLogging {
     ReadPasswordSource() {
       // avoid safe values assigned to presumably unsafe names
       not this instanceof NonCleartextPassword and
-      name.regexpMatch(maybePassword()) and
+      (name.regexpMatch(maybePassword()) or name.regexpMatch(maybeSecret()) 
+      or name.regexpMatch(maybeToken())) and
       (
         this.asExpr().(VarAccess).getName() = name
         or
@@ -163,7 +165,8 @@ module CleartextLogging {
 
     CallPasswordSource() {
       name = this.getCalleeName() and
-      name.regexpMatch("(?is)getPassword")
+      (name.regexpMatch("(?is)getPassword") or name.regexpMatch("(?is)getToken") 
+      or name.regexpMatch("(?is)getSecret"))
     }
 
     override string describe() { result = "a call to " + name }

@@ -45,7 +45,8 @@ module CleartextSources {
     c =
       [
         SensitiveDataClassification::password(), SensitiveDataClassification::certificate(),
-        SensitiveDataClassification::secret(), SensitiveDataClassification::private()
+        SensitiveDataClassification::secret(), SensitiveDataClassification::private(),
+        SensitiveDataClassification::token()
       ]
   }
 

@@ -20,6 +20,7 @@ module CleartextLogging {
     Source() {
       // hard-coded strings are uninteresting
       not exists(this.getStringValue())
+      
     }
 
     /** Gets a string that describes the type of this data-flow source. */
@@ -40,7 +41,7 @@ module CleartextLogging {
    * An argument to a logging mechanism.
    */
   class LoggerSink extends Sink {
-    LoggerSink() { this = any(LoggerCall log).getAValueFormattedMessageComponent() }
+    LoggerSink() { this = any(LoggerCall log).getAMessageComponent() }
   }
 
   /**
@@ -126,8 +127,8 @@ module CleartextLogging {
     StructPasswordFieldSource() {
       exists(Write write, Field f | write.writesField(_, f, this) |
         name = f.getName() and
-        name.regexpMatch(maybePassword()) and
-        not name.regexpMatch(notSensitive()) and
+        (name.regexpMatch(maybePassword()) or name.regexpMatch(maybeSecret()) 
+      or name.regexpMatch(maybeToken()) or name.regexpMatch(maybeAccountInfo())) and
         // avoid safe values assigned to presumably unsafe names
         not this instanceof NonCleartextPassword
       )
@@ -143,7 +144,8 @@ module CleartextLogging {
     ReadPasswordSource() {
       // avoid safe values assigned to presumably unsafe names
       not this instanceof NonCleartextPassword and
-      name.regexpMatch(maybePassword()) and
+      (name.regexpMatch(maybePassword()) or name.regexpMatch(maybeSecret()) 
+      or name.regexpMatch(maybeToken()) or name.regexpMatch(maybeAccountInfo())) and
       (
         this.(DataFlow::SsaNode).getSourceVariable().getName() = name
         or
@@ -167,7 +169,8 @@ module CleartextLogging {
 
     CallPasswordSource() {
       name = this.getCalleeName() and
-      name.regexpMatch("(?is)getPassword")
+      (name.regexpMatch("(?is)getPassword") or name.regexpMatch("(?is)getToken")
+      or name.regexpMatch("(?is)getSecret"))
     }
 
     override string describe() { result = "a call to " + name }

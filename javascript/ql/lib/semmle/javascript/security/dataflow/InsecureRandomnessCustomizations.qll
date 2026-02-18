@@ -78,7 +78,21 @@ module InsecureRandomness {
    * A sensitive write, considered as a sink for random values that are not cryptographically
    * secure.
    */
-  class SensitiveWriteSink extends Sink instanceof SensitiveWrite { }
+  class SensitiveWriteSink extends Sink instanceof SensitiveWrite {
+    SensitiveWriteSink() {
+      exists(string name, SensitiveDataClassification classification |
+        // Переменная (например, const password)
+        this.asExpr() = any(VarDef vd).getSource() and
+        name = any(VarDef vd | this.asExpr() = vd.getSource()).getTarget().(VarAccess).getName()
+        or
+        // Свойство объекта (например, obj.password = ...)
+        exists(DataFlow::PropWrite pw | this = pw.getRhs() | name = pw.getPropertyName())
+      |
+        HeuristicNames::nameIndicatesSensitiveData(name, classification) and
+        classification != SensitiveDataClassification::id()
+      )
+    }
+  }
 
   /**
    * A cryptographic key, considered as a sink for random values that are not cryptographically

@@ -11,6 +11,17 @@ private import semmle.code.java.security.RandomQuery
 private import semmle.code.java.security.SensitiveActions
 private import semmle.code.java.security.SensitiveApi
 
+/** Определяет, является ли выражение исключением для правила insecure randomness */
+predicate isInsecureRandomnessException(Expr e) {
+  exists(SensitiveVarAccess sva | sva = e |
+    exists(string s | s = sva.getVariable().getName().toLowerCase() |
+      s.matches("%account%") or
+      s.matches("%accnt%") or 
+      s.matches("%trusted%")
+    )
+  )
+}
+
 /**
  * A node representing a source of insecure randomness.
  *
@@ -54,8 +65,14 @@ private class CookieSink extends InsecureRandomnessSink, ApiSinkNode {
   CookieSink() { this.asExpr() instanceof SetCookieValue }
 }
 
+// private class SensitiveActionSink extends InsecureRandomnessSink {
+//   SensitiveActionSink() { this.asExpr() instanceof SensitiveExpr }
+// }
 private class SensitiveActionSink extends InsecureRandomnessSink {
-  SensitiveActionSink() { this.asExpr() instanceof SensitiveExpr }
+  SensitiveActionSink() { 
+    this.asExpr() instanceof SensitiveExpr and
+    not isInsecureRandomnessException(this.asExpr())
+  }
 }
 
 private class CredentialsSink extends InsecureRandomnessSink instanceof CredentialsSinkNode { }
